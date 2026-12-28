@@ -6,6 +6,8 @@ import android.bluetooth.BluetoothManager
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
+import android.widget.Button
+import android.widget.LinearLayout
 import android.widget.TextView
 
 class MainActivity : Activity() {
@@ -13,17 +15,27 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val root = LinearLayout(this)
+        root.orientation = LinearLayout.VERTICAL
+        root.setPadding(48, 96, 48, 48)
+        val btn = Button(this)
+        btn.text = "تحديث"
+        btn.setOnClickListener { show() }
         tv = TextView(this)
         tv.textSize = 24f
-        tv.setPadding(48, 96, 48, 48)
-        setContentView(tv)
+        root.addView(btn)
+        root.addView(tv)
+        setContentView(root)
         if (Build.VERSION.SDK_INT >= 31 &&
             checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED
         ) {
             requestPermissions(arrayOf(Manifest.permission.BLUETOOTH_CONNECT), 1)
-        } else {
-            show()
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        show()
     }
 
     override fun onRequestPermissionsResult(
