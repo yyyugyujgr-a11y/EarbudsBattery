@@ -64,6 +64,7 @@ class MainActivity : Activity() {
                 sb.append(d.name).append(": ")
                 sb.append(if (level >= 0) "$level%" else "غير متاح").append("\n\n")
                 if (level in 0..20) notifyLow(d.name, level)
+                if (level >= 0) notifyLevel(d.name, level)
             }
         } catch (e: SecurityException) {
             sb.append("اسمح بصلاحية البلوتوث")
@@ -81,4 +82,16 @@ class MainActivity : Activity() {
             .build()
         nm.notify(name.hashCode(), n)
     }
+        private fun notifyLevel(name: String?, level: Int) {
+        if (Build.VERSION.SDK_INT < 26) return
+        val nm = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
+        nm.createNotificationChannel(NotificationChannel("level", "Battery level", NotificationManager.IMPORTANCE_LOW))
+        val n = Notification.Builder(this, "level")
+            .setSmallIcon(android.R.drawable.stat_sys_data_bluetooth)
+            .setContentTitle(name)
+            .setContentText("$level%")
+            .setOngoing(true)
+            .build()
+        nm.notify(1000 + name.hashCode(), n)
+        }
 }
