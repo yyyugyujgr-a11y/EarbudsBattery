@@ -2,6 +2,9 @@ package com.example.earbuds
 
 import android.Manifest
 import android.app.Activity
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
 import android.bluetooth.BluetoothManager
 import android.content.pm.PackageManager
 import android.os.Build
@@ -31,6 +34,7 @@ class MainActivity : Activity() {
         ) {
             requestPermissions(arrayOf(Manifest.permission.BLUETOOTH_CONNECT), 1)
         }
+        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) requestPermissions(arrayOf("android.permission.POST_NOTIFICATIONS"), 2)
     }
 
     override fun onResume() {
@@ -59,10 +63,22 @@ class MainActivity : Activity() {
                 }
                 sb.append(d.name).append(": ")
                 sb.append(if (level >= 0) "$level%" else "غير متاح").append("\n\n")
+                if (level in 0..20) notifyLow(d.name, level)
             }
         } catch (e: SecurityException) {
             sb.append("اسمح بصلاحية البلوتوث")
         }
         tv.text = sb.toString()
+    }
+    private fun notifyLow(name: String?, level: Int) {
+        if (Build.VERSION.SDK_INT < 26) return
+        val nm = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
+        nm.createNotificationChannel(NotificationChannel("low", "Low battery", NotificationManager.IMPORTANCE_HIGH))
+        val n = Notification.Builder(this, "low")
+            .setSmallIcon(android.R.drawable.stat_sys_data_bluetooth)
+            .setContentTitle("بطارية منخفضة")
+            .setContentText("$name: $level%")
+            .build()
+        nm.notify(name.hashCode(), n)
     }
 }
