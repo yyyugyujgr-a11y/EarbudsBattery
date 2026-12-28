@@ -11,7 +11,9 @@ class BluetoothReceiver : BroadcastReceiver() {
         try {
             val d = intent.getParcelableExtra<BluetoothDevice>(BluetoothDevice.EXTRA_DEVICE)
             val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            nm.cancel(1000 + d?.name.hashCode())
+            for (s in nm.activeNotifications) {
+    if (s.notification.channelId == "level") nm.cancel(s.id)
+            }
         } catch (e: Exception) {
         }
     }
