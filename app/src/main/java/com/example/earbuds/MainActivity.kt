@@ -64,7 +64,7 @@ class MainActivity : Activity() {
                 sb.append(d.name).append(": ")
                 sb.append(if (level >= 0) "$level%" else "غير متاح").append("\n\n")
                 if (level in 0..20) notifyLow(d.name, level)
-                if (level >= 0) notifyLevel(d.name, level)
+                if (level >= 0) notifyLevel(d.name, level) else (getSystemService(NOTIFICATION_SERVICE) as NotificationManager).cancel(1000 + d.name.hashCode())
             }
         } catch (e: SecurityException) {
             sb.append("اسمح بصلاحية البلوتوث")
